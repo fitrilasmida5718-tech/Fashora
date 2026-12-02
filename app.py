@@ -17,7 +17,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. FUNGSI HELPER GAMBAR & MODEL (PERTAHANKAN LOGIC HOSTING)
+# 2. FUNGSI HELPER GAMBAR & MODEL
 # ==========================================
 def get_base64_image(filename):
     possible_paths = [
@@ -50,7 +50,7 @@ def preprocess_image(image: Image.Image):
     return img_array
 
 # ==========================================
-# 3. CUSTOM CSS (DESAIN ASLI SEBELUM HOSTING)
+# 3. CUSTOM CSS (DESAIN ASLI FASHORA)
 # ==========================================
 st.markdown("""
 <style>
@@ -185,7 +185,7 @@ div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] > div:
     box-shadow: 0 24px 60px rgba(140, 29, 64, 0.10);
 }
 
-/* Styling Area Upload & Kamera agar selaras dengan dropzone dashed */
+/* Styling Area Upload & Kamera */
 [data-testid="stFileUploaderDropzone"] {
     border: 2px dashed var(--line) !important;
     border-radius: 20px !important;
@@ -277,7 +277,7 @@ div.stButton > button:hover {
     border-radius: 99px;
 }
 
-/* How It Works & Footer */
+/* How It Works */
 .how {
     margin-top: 48px;
     background: rgba(255, 255, 255, 0.7);
@@ -319,17 +319,6 @@ div.stButton > button:hover {
     color: var(--muted);
     font-size: 0.9rem;
 }
-
-.foot {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-top: 30px;
-}
-
-.foot b {
-    color: var(--crim);
-}
 </style>
 """, unsafe_allow_html=True)
 
@@ -370,7 +359,7 @@ st.markdown(
 )
 
 # ==========================================
-# 6. HERO SECTION (2 KOLOM SEPERTI AWAL)
+# 6. HERO SECTION (2 KOLOM)
 # ==========================================
 col_left, col_right = st.columns([1, 1], gap="large")
 
@@ -443,7 +432,7 @@ with col_right:
                 st.markdown(result_html, unsafe_allow_html=True)
 
 # ==========================================
-# 7. HOW IT WORKS & FOOTER
+# 7. HOW IT WORKS
 # ==========================================
 st.markdown(
     '<section class="how">'
@@ -453,7 +442,6 @@ st.markdown(
     '<div><div class="step-num">02</div><p>AI Menganalisis</p></div>'
     '<div><div class="step-num">03</div><p>Lihat Hasil</p></div>'
     '</div>'
-    '</section>'
-    '<p class="foot">Powered by <b>MobileNetV2</b></p>',
+    '</section>',
     unsafe_allow_html=True
 )
