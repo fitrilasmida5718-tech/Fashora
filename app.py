@@ -20,7 +20,6 @@ st.set_page_config(
 # 2. FUNGSI HELPER GAMBAR & MODEL
 # ==========================================
 def get_base64_image(filename):
-    """Mencari gambar di folder static/img, static/, atau root agar selalu muncul."""
     possible_paths = [
         os.path.join("static", "img", filename),
         os.path.join("static", filename),
@@ -39,13 +38,17 @@ def load_ai_model():
         class_names = json.load(f)
     return model, class_names
 
-def preprocess_image(image: Image.Image, target_size=(224, 224)):
+def preprocess_image(image: Image.Image):
+    # Mengikuti ukuran input otomatis dari model (misal 224x224)
+    input_shape = model.input_shape
+    h = input_shape[1] if input_shape[1] else 224
+    w = input_shape[2] if input_shape[2] else 224
+
     image = image.convert("RGB")
-    image = image.resize(target_size)
+    image = image.resize((w, h))
     img_array = tf.keras.preprocessing.image.img_to_array(image)
     img_array = np.expand_dims(img_array, axis=0)
-    # Normalisasi MobileNetV2 (-1 hingga 1) atau rescale 1./255 sesuai training
-    img_array = tf.keras.applications.mobilenet_v2.preprocess_input(img_array)
+    # Tanpa double-preprocessing karena MobileNetV2 bawaan Keras sudah memproses rentang 0-255
     return img_array
 
 # ==========================================
@@ -61,7 +64,6 @@ st.markdown("""
     color: #2B1E22;
 }
 
-/* Sembunyikan header bawaan Streamlit */
 header[data-testid="stHeader"] {
     background: transparent;
 }
@@ -142,7 +144,6 @@ header[data-testid="stHeader"] {
     color: #3D1824;
 }
 
-/* Tombol Utama */
 div.stButton > button {
     background: linear-gradient(135deg, #9A2A48 0%, #751C34 100%);
     color: #FFFFFF;
@@ -162,7 +163,6 @@ div.stButton > button:hover {
     color: #FFFFFF;
 }
 
-/* Kartu Hasil Prediksi */
 .result-card {
     background: #FFFFFF;
     border: 1px solid #EFE3E5;
@@ -229,7 +229,6 @@ categories_info = [
     ("Dress", "dress.png"),
 ]
 
-# Susun kartu kategori tanpa spasi awal (anti code-block)
 cat_cards_html = '<div class="cat-grid">'
 for label, icon_file in categories_info:
     b64 = get_base64_image(icon_file)
@@ -284,13 +283,15 @@ with col_right:
                 processed = preprocess_image(uploaded_image)
                 preds = model.predict(processed, verbose=0)[0]
 
-                # Urutkan dari probabilitas tertinggi ke terendah
+                # Pastikan skor dalam bentuk probabilitas (0-100%)
+                if np.max(preds) > 1.0 or np.min(preds) < 0.0:
+                    preds = tf.nn.softmax(preds).numpy()
+
                 sorted_indices = np.argsort(preds)[::-1]
                 top_idx = sorted_indices[0]
                 top_label = class_names[top_idx]
                 top_conf = float(preds[top_idx]) * 100
 
-                # Susun batang persentase satu baris tanpa indentasi (fix bug code block)
                 bars_html = ""
                 for idx in sorted_indices:
                     lbl = class_names[idx]
