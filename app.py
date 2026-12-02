@@ -375,8 +375,9 @@ col_left, col_right = st.columns([1, 1], gap="large")
 with col_left:
     st.markdown('<h1 class="hero-title">Explore<br><em>Every Outfit.</em></h1>', unsafe_allow_html=True)
     st.markdown(
-        '<p class="lead">Kenali berbagai jenis pakaian dengan teknologi Artificial Intelligence. '
-        'Cukup unggah foto, dan biarkan AI menganalisis pakaian secara otomatis.</p>',
+        '<p class="lead">Sistem deteksi untuk mengkategorikan jenis pakaian Anda. '
+        'Cukup unggah foto atau gunakan kamera. Maka hasil akan keluar.<br>'
+        'Fashora siap membantu Anda.</p>',
         unsafe_allow_html=True
     )
     st.markdown('<p class="eyebrow">EXPLORE CATEGORIES</p>', unsafe_allow_html=True)
@@ -448,7 +449,7 @@ st.markdown(
     '<h2>How It Works</h2>'
     '<div class="steps">'
     '<div><div class="step-num">01</div><p>Unggah Foto</p></div>'
-    '<div><div class="step-num">02</div><p>AI Menganalisis</p></div>'
+    '<div><div class="step-num">02</div><p>Sistem Menganalisis</p></div>'
     '<div><div class="step-num">03</div><p>Lihat Hasil</p></div>'
     '</div>'
     '</section>',
