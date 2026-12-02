@@ -10,14 +10,14 @@ import os
 # 1. KONFIGURASI HALAMAN
 # ==========================================
 st.set_page_config(
-    page_title="FashionVision - Klasifikasi Pakaian AI",
+    page_title="FashionVision - Klasifikasi Pakaian",
     page_icon="👗",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
 # ==========================================
-# 2. FUNGSI HELPER GAMBAR & MODEL
+# 2. FUNGSI HELPER GAMBAR & MODEL (PERTAHANKAN LOGIC HOSTING)
 # ==========================================
 def get_base64_image(filename):
     possible_paths = [
@@ -39,7 +39,6 @@ def load_ai_model():
     return model, class_names
 
 def preprocess_image(image: Image.Image):
-    # Mengikuti ukuran input otomatis dari model (misal 224x224)
     input_shape = model.input_shape
     h = input_shape[1] if input_shape[1] else 224
     w = input_shape[2] if input_shape[2] else 224
@@ -48,172 +47,294 @@ def preprocess_image(image: Image.Image):
     image = image.resize((w, h))
     img_array = tf.keras.preprocessing.image.img_to_array(image)
     img_array = np.expand_dims(img_array, axis=0)
-    # Tanpa double-preprocessing karena MobileNetV2 bawaan Keras sudah memproses rentang 0-255
     return img_array
 
 # ==========================================
-# 3. CUSTOM CSS (UI/UX FASHIONVISION)
+# 3. CUSTOM CSS (DESAIN ASLI SEBELUM HOSTING)
 # ==========================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap');
+
+:root {
+    --ink: #231a1f;
+    --muted: #6b5b62;
+    --crim: #8c1d40;
+    --tint: #f4dfe5;
+    --line: #d99aab;
+    --card: #ffffff;
+}
 
 .stApp {
-    background-color: #FAF6F5;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    color: #2B1E22;
+    color: var(--ink);
+    font-family: "DM Sans", system-ui, sans-serif;
+    background:
+        radial-gradient(circle at 0 0, #f1dde2 0, transparent 40%),
+        radial-gradient(circle at 100% 100%, #efd9df 0, transparent 40%),
+        #faf6f4;
 }
 
 header[data-testid="stHeader"] {
     background: transparent;
 }
 
-.brand-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: #3D1824;
-    margin-bottom: 1.5rem;
+.block-container {
+    max-width: 1180px !important;
+    padding-top: 2rem !important;
+    padding-bottom: 2.5rem !important;
 }
 
-.badge-ai {
-    display: inline-block;
-    background-color: #F3E3E6;
-    color: #9A2A48;
-    font-size: 0.75rem;
+/* Header Brand (Logo + FASHORA) */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+}
+
+.brand img {
+    height: 70px;
+    width: auto;
+    display: block;
+}
+
+.brand span {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.9rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 6px 14px;
-    border-radius: 999px;
-    margin-bottom: 1rem;
+    color: var(--ink);
 }
 
+.brand span b {
+    color: var(--crim);
+    font-weight: 700;
+}
+
+/* Hero Kiri */
 .hero-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 3.6rem;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(3rem, 5.5vw, 4.8rem);
+    line-height: 1.02;
+    margin: 8px 0 20px;
     font-weight: 800;
-    line-height: 1.1;
-    color: #3D1824;
-    margin-bottom: 1.2rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
 }
 
-.hero-desc {
-    font-size: 1.05rem;
-    line-height: 1.65;
-    color: #5C4B50;
-    max-width: 480px;
-    margin-bottom: 2rem;
+.hero-title em {
+    color: var(--crim);
+    font-style: italic;
+    font-weight: 800;
 }
 
-.section-label {
-    font-size: 0.78rem;
+.lead {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 1.02rem;
+    max-width: 34em;
+    margin: 0 0 30px;
+}
+
+.eyebrow {
+    color: var(--crim);
+    font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    color: #8C2743;
-    margin-bottom: 0.8rem;
+    letter-spacing: 0.14em;
+    margin: 0 0 14px;
     text-transform: uppercase;
 }
 
-.cat-grid {
+.cats {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
+    gap: 12px;
 }
 
-.cat-card {
-    background: #FFFFFF;
-    border: 1px solid #EFE3E5;
-    border-radius: 14px;
-    padding: 12px 14px;
-    text-align: center;
-    width: 88px;
-    box-shadow: 0 4px 14px rgba(61, 24, 36, 0.04);
+.cat {
+    width: 90px;
+    height: 100px;
+    background: var(--card);
+    border: 1px solid #ecdde1;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
 }
 
-.cat-card img {
-    width: 34px;
-    height: 34px;
+.cat img {
+    width: 50px;
+    height: 50px;
     object-fit: contain;
-    margin-bottom: 6px;
 }
 
-.cat-card span {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #3D1824;
+.cat.kemeja img {
+    width: 66px;
+    height: 66px;
 }
 
+/* Panel Kanan (Kartu Putih Rounded 28px) */
+div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] > div:nth-child(2) > div[data-testid="stVerticalBlock"] {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(140, 29, 64, 0.10);
+}
+
+/* Styling Area Upload & Kamera agar selaras dengan dropzone dashed */
+[data-testid="stFileUploaderDropzone"] {
+    border: 2px dashed var(--line) !important;
+    border-radius: 20px !important;
+    background-color: #fdf6f7 !important;
+    padding: 24px !important;
+}
+
+[data-testid="stFileUploaderDropzone"]:hover {
+    background-color: #f9e9ed !important;
+}
+
+/* Tabs */
+button[data-baseweb="tab"] {
+    font-family: "DM Sans", sans-serif !important;
+    font-weight: 600 !important;
+    color: var(--muted) !important;
+}
+
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: var(--crim) !important;
+}
+
+/* Tombol Utama Gradasi Asli */
 div.stButton > button {
-    background: linear-gradient(135deg, #9A2A48 0%, #751C34 100%);
-    color: #FFFFFF;
-    border: none;
-    border-radius: 999px;
-    padding: 0.65rem 1.8rem;
-    font-weight: 600;
-    font-size: 0.95rem;
-    box-shadow: 0 8px 20px rgba(154, 42, 72, 0.25);
-    transition: all 0.2s ease;
+    margin-top: 12px;
     width: 100%;
+    padding: 16px 24px;
+    border: 0;
+    border-radius: 99px;
+    color: #fff;
+    font-family: "DM Sans", sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, #c9738c, #8c1d40);
+    box-shadow: 0 10px 24px rgba(140, 29, 64, 0.25);
+    transition: all 0.2s ease;
 }
 
 div.stButton > button:hover {
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(154, 42, 72, 0.35);
-    color: #FFFFFF;
+    box-shadow: 0 12px 28px rgba(140, 29, 64, 0.35);
+    color: #fff;
 }
 
-.result-card {
-    background: #FFFFFF;
-    border: 1px solid #EFE3E5;
-    border-radius: 20px;
-    padding: 24px;
-    margin-top: 16px;
-    box-shadow: 0 10px 30px rgba(61, 24, 36, 0.06);
+/* Hasil Prediksi */
+.hasil-box {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #f0e3e6;
 }
 
-.result-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.75rem;
+.top-label {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 2.3rem;
     font-weight: 800;
-    color: #8C2743;
     margin: 0;
+    color: var(--crim);
+    line-height: 1.1;
 }
 
-.result-sub {
+.conf-text {
+    color: var(--muted);
+    margin: 4px 0 16px;
     font-size: 0.95rem;
-    color: #6E5D62;
-    margin-top: 4px;
-    margin-bottom: 18px;
 }
 
 .bar-row {
     display: grid;
-    grid-template-columns: 120px 1fr 56px;
+    grid-template-columns: 110px 1fr 56px;
+    gap: 10px;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-    font-size: 0.9rem;
-    color: #3D1824;
+    margin: 10px 0;
+    font-size: 0.92rem;
+    color: var(--ink);
 }
 
-.bar-bg {
-    background-color: #F3E6E8;
+.bar-track {
     height: 10px;
-    border-radius: 999px;
+    background: #f1e4e8;
+    border-radius: 99px;
     overflow: hidden;
 }
 
 .bar-fill {
-    background: linear-gradient(90deg, #9A2A48 0%, #C84B6B 100%);
+    display: block;
     height: 100%;
-    border-radius: 999px;
+    background: var(--crim);
+    border-radius: 99px;
+}
+
+/* How It Works & Footer */
+.how {
+    margin-top: 48px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid #f0e3e6;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+}
+
+.how h2 {
+    font-family: "Playfair Display", Georgia, serif;
+    margin: 0 0 20px;
+    color: var(--crim);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.step-num {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--crim);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+}
+
+.steps p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.foot {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 30px;
+}
+
+.foot b {
+    color: var(--crim);
 }
 </style>
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 4. MEMUAT MODEL & DATA KATEGORI
+# 4. MEMUAT MODEL & GAMBAR ASET
 # ==========================================
 try:
     model, class_names = load_ai_model()
@@ -221,49 +342,56 @@ except Exception as e:
     st.error(f"Gagal memuat model atau class_names.json: {e}")
     st.stop()
 
+logo_b64 = get_base64_image("logo.png")
+logo_img_tag = f'<img src="data:image/png;base64,{logo_b64}" alt="Logo">' if logo_b64 else ""
+
 categories_info = [
-    ("Kaos", "kaos.png"),
-    ("Kemeja", "kemeja.png"),
-    ("Celana", "celana.png"),
-    ("Rok", "rok.png"),
-    ("Dress", "dress.png"),
+    ("Kaos", "kaos.png", ""),
+    ("Kemeja", "kemeja.png", "kemeja"),
+    ("Dress", "dress.png", ""),
+    ("Celana", "celana.png", ""),
+    ("Rok", "rok.png", ""),
 ]
 
-cat_cards_html = '<div class="cat-grid">'
-for label, icon_file in categories_info:
+cats_html = '<div class="cats">'
+for label, icon_file, extra_cls in categories_info:
     b64 = get_base64_image(icon_file)
-    if b64:
-        img_tag = f'<img src="data:image/png;base64,{b64}" alt="{label}">'
-    else:
-        img_tag = '<div style="font-size:1.5rem;margin-bottom:4px;">👕</div>'
-    cat_cards_html += f'<div class="cat-card">{img_tag}<span>{label}</span></div>'
-cat_cards_html += '</div>'
+    img_tag = f'<img src="data:image/png;base64,{b64}" alt="{label}">' if b64 else ""
+    cls_attr = f"cat {extra_cls}".strip()
+    cats_html += f'<div class="{cls_attr}">{img_tag}<span>{label}</span></div>'
+cats_html += '</div>'
 
 # ==========================================
-# 5. LAYOUT UTAMA (2 KOLOM)
+# 5. HEADER BRAND (LOGO + FASHORA)
 # ==========================================
-col_left, col_right = st.columns([1.1, 1], gap="large")
+st.markdown(
+    f'<header class="brand">{logo_img_tag}<span><b>FASHORA</b></span></header>',
+    unsafe_allow_html=True
+)
+
+# ==========================================
+# 6. HERO SECTION (2 KOLOM SEPERTI AWAL)
+# ==========================================
+col_left, col_right = st.columns([1, 1], gap="large")
 
 with col_left:
-    st.markdown('<div class="brand-logo">FashionVision</div>', unsafe_allow_html=True)
-    st.markdown('<div class="badge-ai">✦ AI-POWERED CLASSIFICATION</div>', unsafe_allow_html=True)
-    st.markdown('<h1 class="hero-title">Discover<br>Every Style.</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="hero-title">Explore<br><em>Every Outfit.</em></h1>', unsafe_allow_html=True)
     st.markdown(
-        '<p class="hero-desc">Kenali berbagai jenis pakaian dengan teknologi Artificial Intelligence. '
-        'Cukup unggah foto atau gunakan kamera, dan biarkan AI menganalisis pakaian secara otomatis.</p>',
+        '<p class="lead">Kenali berbagai jenis pakaian dengan teknologi Artificial Intelligence. '
+        'Cukup unggah foto, dan biarkan AI menganalisis pakaian secara otomatis.</p>',
         unsafe_allow_html=True
     )
-    st.markdown('<div class="section-label">EXPLORE CATEGORIES</div>', unsafe_allow_html=True)
-    st.markdown(cat_cards_html, unsafe_allow_html=True)
+    st.markdown('<p class="eyebrow">EXPLORE CATEGORIES</p>', unsafe_allow_html=True)
+    st.markdown(cats_html, unsafe_allow_html=True)
 
 with col_right:
-    tab_upload, tab_cam = st.tabs(["📁 Unggah Foto", "📷 Ambil Foto Kamera"])
+    tab_upload, tab_cam = st.tabs(["📁 Pilih Gambar", "📷 Ambil Foto"])
 
     uploaded_image = None
 
     with tab_upload:
         file_up = st.file_uploader(
-            "Pilih gambar pakaian",
+            "Pilih atau seret foto ke sini (JPG, PNG, atau WEBP)",
             type=["jpg", "jpeg", "png", "webp"],
             label_visibility="collapsed"
         )
@@ -276,14 +404,13 @@ with col_right:
             uploaded_image = Image.open(cam_up)
 
     if uploaded_image is not None:
-        st.image(uploaded_image, caption="Pratinjau Gambar", use_container_width=True)
+        st.image(uploaded_image, caption="Pratinjau gambar", use_container_width=True)
 
         if st.button("✦ Klasifikasikan Pakaian →"):
-            with st.spinner("Menganalisis pakaian..."):
+            with st.spinner("Menganalisis…"):
                 processed = preprocess_image(uploaded_image)
                 preds = model.predict(processed, verbose=0)[0]
 
-                # Pastikan skor dalam bentuk probabilitas (0-100%)
                 if np.max(preds) > 1.0 or np.min(preds) < 0.0:
                     preds = tf.nn.softmax(preds).numpy()
 
@@ -292,6 +419,8 @@ with col_right:
                 top_label = class_names[top_idx]
                 top_conf = float(preds[top_idx]) * 100
 
+                note = " (kurang yakin, coba foto yang lebih jelas)" if top_conf < 60 else ""
+
                 bars_html = ""
                 for idx in sorted_indices:
                     lbl = class_names[idx]
@@ -299,16 +428,32 @@ with col_right:
                     bars_html += (
                         f'<div class="bar-row">'
                         f'<span>{lbl}</span>'
-                        f'<div class="bar-bg"><div class="bar-fill" style="width:{prob:.1f}%;"></div></div>'
-                        f'<b style="text-align:right;">{prob:.1f}%</b>'
+                        f'<div class="bar-track"><i class="bar-fill" style="width:{prob:.1f}%;"></i></div>'
+                        f'<b style="text-align:right;font-variant-numeric:tabular-nums;">{prob:.1f}%</b>'
                         f'</div>'
                     )
 
                 result_html = (
-                    f'<div class="result-card">'
-                    f'<h3 class="result-title">{top_label}</h3>'
-                    f'<p class="result-sub">Keyakinan {top_conf:.1f}%</p>'
+                    f'<div class="hasil-box">'
+                    f'<p class="top-label">{top_label}</p>'
+                    f'<p class="conf-text">Keyakinan {top_conf:.1f}%{note}</p>'
                     f'{bars_html}'
                     f'</div>'
                 )
                 st.markdown(result_html, unsafe_allow_html=True)
+
+# ==========================================
+# 7. HOW IT WORKS & FOOTER
+# ==========================================
+st.markdown(
+    '<section class="how">'
+    '<h2>How It Works</h2>'
+    '<div class="steps">'
+    '<div><div class="step-num">01</div><p>Unggah Foto</p></div>'
+    '<div><div class="step-num">02</div><p>AI Menganalisis</p></div>'
+    '<div><div class="step-num">03</div><p>Lihat Hasil</p></div>'
+    '</div>'
+    '</section>'
+    '<p class="foot">Powered by <b>MobileNetV2</b></p>',
+    unsafe_allow_html=True
+)
