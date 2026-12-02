@@ -144,15 +144,15 @@ header[data-testid="stHeader"] {
     text-transform: uppercase;
 }
 
+/* 5 Kartu Kategori Sejajar 1 Baris */
 .cats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
 }
 
 .cat {
-    width: 90px;
-    height: 100px;
+    height: 98px;
     background: var(--card);
     border: 1px solid #ecdde1;
     border-radius: 16px;
@@ -164,17 +164,26 @@ header[data-testid="stHeader"] {
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--ink);
+    padding: 8px 4px;
 }
 
-.cat img {
+.cat-icon {
     width: 50px;
     height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cat-icon img {
+    width: 46px;
+    height: 46px;
     object-fit: contain;
 }
 
-.cat.kemeja img {
-    width: 66px;
-    height: 66px;
+.cat.kemeja .cat-icon img {
+    width: 56px;
+    height: 56px;
 }
 
 /* Panel Kanan (Kartu Putih Rounded 28px) */
@@ -345,7 +354,7 @@ categories_info = [
 cats_html = '<div class="cats">'
 for label, icon_file, extra_cls in categories_info:
     b64 = get_base64_image(icon_file)
-    img_tag = f'<img src="data:image/png;base64,{b64}" alt="{label}">' if b64 else ""
+    img_tag = f'<div class="cat-icon"><img src="data:image/png;base64,{b64}" alt="{label}"></div>' if b64 else ""
     cls_attr = f"cat {extra_cls}".strip()
     cats_html += f'<div class="{cls_attr}">{img_tag}<span>{label}</span></div>'
 cats_html += '</div>'
